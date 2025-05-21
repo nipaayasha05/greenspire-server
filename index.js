@@ -1,6 +1,7 @@
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+
 const { MongoClient, ServerApiVersion } = require("mongodb");
 
 const app = express();
@@ -23,15 +24,39 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    // await client.connect();
+    await client.connect();
     // // Send a ping to confirm a successful connection
     // await client.db("admin").command({ ping: 1 });
     // console.log(
     //   "Pinged your deployment. You successfully connected to MongoDB!"
     // );
     const gardensCollection = client.db("gardenDB").collection("gardeners");
+    const tipsCollection = client.db("gardenDB").collection("usersTips");
+    // const gardenCollection = client.db("gardenDB").collection("gardener6");
+
     app.get("/gardeners", async (req, res) => {
       const result = await gardensCollection.find().toArray();
+      res.send(result);
+    });
+    app.get("/gardener6", async (req, res) => {
+      const result = await gardensCollection
+        .find({ status: "Active" })
+        .limit(6)
+        .toArray();
+
+      res.send(result);
+      // console.log(result);
+    });
+
+    app.get("/usersTips", async (req, res) => {
+      const result = await tipsCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.post("/usersTips", async (req, res) => {
+      const shareTip = req.body;
+      console.log(shareTip);
+      const result = await tipsCollection.insertOne(shareTip);
       res.send(result);
     });
   } finally {
