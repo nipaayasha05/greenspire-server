@@ -59,6 +59,15 @@ async function run() {
       const result = await tipsCollection.insertOne(shareTip);
       res.send(result);
     });
+
+    app.get("/usersTips/:email", async (req, res) => {
+      const { email } = req.params;
+
+      const result = await tipsCollection.find({ email }).toArray();
+      res.send(result);
+    });
+
+    //
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
