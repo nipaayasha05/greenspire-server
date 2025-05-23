@@ -45,7 +45,6 @@ async function run() {
         .toArray();
 
       res.send(result);
-      // console.log(result);
     });
 
     app.get("/usersTips", async (req, res) => {
@@ -73,6 +72,18 @@ async function run() {
       const updatedTip = req.body;
       const updatedDoc = {
         $set: updatedTip,
+      };
+      const result = await tipsCollection.updateOne(filter, updatedDoc);
+      res.send(result);
+    });
+
+    app.put("/usersTips/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const updatedDoc = {
+        $set: {
+          likes: count + 1,
+        },
       };
       const result = await tipsCollection.updateOne(filter, updatedDoc);
       res.send(result);
