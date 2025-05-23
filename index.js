@@ -47,6 +47,16 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/usersTips6", async (req, res) => {
+      const { likes } = req.params;
+      const result = await tipsCollection
+        .find()
+        .sort({ likes: -1 })
+        .limit(6)
+        .toArray();
+      res.send(result);
+    });
+
     app.get("/usersTips", async (req, res) => {
       const result = await tipsCollection.find().toArray();
       res.send(result);
