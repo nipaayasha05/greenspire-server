@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -53,6 +53,13 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/usersTips/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await tipsCollection.findOne(query);
+      res.send(result);
+    });
+
     app.post("/usersTips", async (req, res) => {
       const shareTip = req.body;
       console.log(shareTip);
@@ -60,7 +67,25 @@ async function run() {
       res.send(result);
     });
 
-    app.get("/usersTips/:email", async (req, res) => {
+    app.put("/usersTips/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const updatedTip = req.body;
+      const updatedDoc = {
+        $set: updatedTip,
+      };
+      const result = await tipsCollection.updateOne(filter, updatedDoc);
+      res.send(result);
+    });
+
+    app.delete("/usersTips/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await tipsCollection.deleteOne(query);
+      res.send(result);
+    });
+
+    app.get("/usersTips/email/:email", async (req, res) => {
       const { email } = req.params;
 
       const result = await tipsCollection.find({ email }).toArray();
